@@ -1,0 +1,161 @@
+<!-- ================= HEADER ================= -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="card custom-card">
+      <div class="card-header border-bottom d-flex justify-content-between align-items-center bd-header">
+        <div class="card-title mb-0">Wash Bill Dashboard</div>
+
+        <div class="bd-toggle">
+          <button type="button" [class.active]="mode === 'G'" (click)="setMode('G')">Garments</button>
+          <button type="button" [class.active]="mode === 'F'" (click)="setMode('F')">Fabric</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FILTER ================= -->
+<div class="card custom-card mb-3">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label text-dark">From Date <span class="text-danger">*</span></label>
+        <div class="form-control common-border-input">
+          <input type="text" bsDatepicker [bsConfig]="bsConfig" [(ngModel)]="filter.fromDate"
+            (ngModelChange)="loadBillNos()" readonly>
+        </div>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label text-dark">To Date <span class="text-danger">*</span></label>
+        <div class="form-control common-border-input">
+          <input type="text" bsDatepicker [bsConfig]="bsConfig" [(ngModel)]="filter.toDate"
+            (ngModelChange)="loadBillNos()" readonly>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label text-dark">Bill No</label>
+        <div class="form-control common-border">
+          <ng-select [items]="billNoList" bindLabel="label" bindValue="value" [(ngModel)]="filter.billId"
+            placeholder="All bills">
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="col-md-5">
+        <label class="form-label text-dark">Billed To Unit</label>
+        <div class="form-control common-border">
+          <ng-select [items]="billedUnitList" bindLabel="label" bindValue="value" [(ngModel)]="filter.billedToUnitId"
+            (change)="loadBillNos()" placeholder="All units">
+          </ng-select>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-3">
+      <button type="button" class="btn bd-btn bd-btn-view" (click)="onView()"
+        [disabled]="isLoading || !filter.fromDate || !filter.toDate">
+        <i class="fa" [class.fa-eye]="!isLoading" [class.fa-spinner]="isLoading" [class.fa-spin]="isLoading"></i> View
+      </button>
+      <button type="button" class="btn bd-btn bd-btn-excel" (click)="exportExcel()" [disabled]="!filtered.length">
+        <i class="fa fa-file-excel-o"></i> Excel
+      </button>
+      <button type="button" class="btn bd-btn bd-btn-pdf" (click)="exportPdf()" [disabled]="!filtered.length">
+        <i class="fa fa-file-pdf-o"></i> PDF
+      </button>
+      <button type="button" class="btn bd-btn bd-btn-clear" (click)="onClear()">
+        <i class="fa fa-eraser"></i> Clear
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GRID ================= -->
+<div class="card custom-card mb-3">
+  <div class="card-body">
+    <div class="row mb-3 align-items-center">
+      <div class="col-md-4">
+        <div class="bd-search">
+          <i class="fa fa-search"></i>
+          <input type="text" class="form-control" placeholder="Global Search" [(ngModel)]="search" [disabled]="!rows.length">
+        </div>
+      </div>
+      <div class="col-md-8 text-end" *ngIf="rows.length">
+        <span class="bd-chip">{{ filtered.length }} line(s)</span>
+        <span class="bd-chip">Qty {{ totalQty | number: '1.2-2' }} {{ qtyLabel }}</span>
+        <span class="bd-chip bd-chip-amt">Tk {{ totalAmount | number: '1.2-2' }}</span>
+      </div>
+    </div>
+
+    <div class="table-responsive bd-scroll">
+      <table class="table table-bordered table-hover align-middle bd-table mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Billed To Unit</th>
+            <th>Bill No</th>
+            <th>Challan No</th>
+            <th>Buyer</th>
+            <th>Style</th>
+            <th>Item Name</th>
+            <th>Color</th>
+            <ng-container *ngIf="isFabric">
+              <th>Dia</th>
+              <th>GSM</th>
+              <th>Batch / Lot</th>
+            </ng-container>
+            <th>Process</th>
+            <th>Quantity in {{ qtyLabel }}</th>
+            <th>Rate Per {{ qtyLabel }} in Tk</th>
+            <th>Amount (Tk)</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isLoading">
+            <td [attr.colspan]="colCount" class="text-muted py-4"><i class="fa fa-spinner fa-spin me-2"></i>Loading...</td>
+          </tr>
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let r of filtered; trackBy: trackByIndex">
+              <td class="text-nowrap">{{ r.billDate | date: 'd-MMM-yy' }}</td>
+              <td class="text-start">{{ r.billedToUnitName }}</td>
+              <td class="text-nowrap">
+                <a href="javascript:void(0)" class="bd-link" (click)="openInvoice(r)" title="Open invoice">{{ r.billNo }}</a>
+              </td>
+              <td>{{ r.challanNo }}</td>
+              <td>{{ r.buyerName }}</td>
+              <td>{{ r.styleName }}</td>
+              <td>{{ r.itemName }}</td>
+              <td>{{ r.colorName }}</td>
+              <ng-container *ngIf="isFabric">
+                <td>{{ r.dia }}</td>
+                <td>{{ r.gsm }}</td>
+                <td>{{ r.batchLot }}</td>
+              </ng-container>
+              <td>{{ r.processName }}</td>
+              <td class="text-end">{{ r.qty | number: '1.2-2' }}</td>
+              <td class="text-end">{{ r.rate | number: '1.2-2' }}</td>
+              <td class="text-end">{{ r.amount | number: '1.2-2' }}</td>
+              <td>{{ r.remarks }}</td>
+            </tr>
+            <tr *ngIf="!filtered.length">
+              <td [attr.colspan]="colCount" class="text-muted py-4">
+                {{ viewed ? 'No bills found.' : 'Select the date range and click View.' }}
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+        <tfoot *ngIf="filtered.length && !isLoading">
+          <tr class="bd-total">
+            <td [attr.colspan]="isFabric ? 12 : 9" class="text-end">Grand Total:</td>
+            <td class="text-end">{{ totalQty | number: '1.2-2' }}</td>
+            <td></td>
+            <td class="text-end">{{ totalAmount | number: '1.2-2' }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>

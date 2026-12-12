@@ -170,15 +170,18 @@
                 <!-- ✅ PCS (Acid Wash) -->
                 <td>
                   <input type="text" class="form-control form-control-sm text-center fw-bold"
-                    [(ngModel)]="totalPreparePcs" (input)="onlyNumber($event)" 
-                    (blur)="onTotalPcsChange()"
+                    [(ngModel)]="totalPreparePcs" (input)="onlyNumber($event)"
+                    (blur)="onTotalPcsChange()" [class.is-invalid]="isPcsExceeded"
+                    [title]="isPcsExceeded ? 'More than main batch qty (' + batchQtyPcs + ' pcs)' : ''"
                     [readonly]="!isTotalEditable" maxlength="10">
                 </td>
 
                 <!-- ✅ KG (Acid Wash) -->
                 <td>
                   <input type="number" class="form-control form-control-sm text-center fw-bold"
-                    [(ngModel)]="totalPrepareKg" (input)="onlyNumber($event)" [readonly]="!isTotalEditable">
+                    [(ngModel)]="totalPrepareKg" (input)="onlyNumber($event)" [readonly]="!isTotalEditable"
+                    (blur)="onTotalPcsChange()" [class.is-invalid]="isKgExceeded"
+                    [title]="isKgExceeded ? 'More than main batch qty (' + batchQtyKg + ' kg)' : ''">
                 </td>
 
                 <!-- Prepared Qty Totals -->

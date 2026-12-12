@@ -136,6 +136,41 @@ const routes: Routes = [
         runGuardsAndResolvers: 'always',
       },
       {
+        path: 'setup/entry/order-close-dashboard',
+        loadComponent: () =>
+          import('./setup/entry/order-close-dashboard/order-close-dashboard.component')
+            .then(m => m.OrderCloseDashboardComponent),
+        runGuardsAndResolvers: 'always',
+      },
+      {
+        path: 'setup/entry/bill-dashboard',
+        loadComponent: () =>
+          import('./setup/entry/bill-dashboard/bill-dashboard.component')
+            .then(m => m.BillDashboardComponent),
+        runGuardsAndResolvers: 'always',
+      },
+      {
+        path: 'setup/entry/bill-generation',
+        loadComponent: () =>
+          import('./setup/entry/bill-generation/bill-generation.component')
+            .then(m => m.BillGenerationComponent),
+        runGuardsAndResolvers: 'always',
+      },
+      {
+        path: 'setup/entry/bill-setup',
+        loadComponent: () =>
+          import('./setup/entry/bill-setup/bill-setup.component')
+            .then(m => m.BillSetupComponent),
+        runGuardsAndResolvers: 'always',
+      },
+      {
+        path: 'setup/entry/order-color-close-entry',
+        loadComponent: () =>
+          import('./setup/entry/order-color-close-entry/order-color-close-entry.component')
+            .then(m => m.OrderColorCloseEntryComponent),
+        runGuardsAndResolvers: 'always',
+      },
+      {
         path: 'setup/entry/acid-wash-batch-prepare',
         component: AcidWashBatchPrepareComponent,
         runGuardsAndResolvers: 'always',

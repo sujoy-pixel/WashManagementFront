@@ -501,6 +501,43 @@ export class AcidWashBatchPrepareComponent implements OnInit {
     this.totalPrepareKg   = this.sizeQty.reduce((s, x) => s + (Number(x.prepareKg)   || 0), 0);
     this.totalPreparedPcs = this.sizeQty.reduce((s, x) => s + (Number(x.preparedPcs) || 0), 0);
     this.totalPreparedKg  = this.sizeQty.reduce((s, x) => s + (Number(x.preparedKg)  || 0), 0);
+    this.checkBatchLimit(true);
+  }
+
+  /* ─────────────────────────────────────────────
+     ACID BATCH QTY  <=  MAIN (DYEING / WASH) BATCH QTY
+  ───────────────────────────────────────────── */
+  /** Acid batch Pcs above the main batch Pcs (only checked when the main batch has a Pcs qty). */
+  get isPcsExceeded(): boolean {
+    return this.batchQtyPcs > 0 && (Number(this.totalPreparePcs) || 0) > this.batchQtyPcs;
+  }
+
+  /** Acid batch Kg above the main batch Kg (only checked when the main batch has a Kg qty). */
+  get isKgExceeded(): boolean {
+    return this.batchQtyKg > 0 && (Number(this.totalPrepareKg) || 0) > this.batchQtyKg;
+  }
+
+  private batchLimitWarned = false;   // remind once per breach, not on every keystroke
+
+  /** Returns false when the acid batch qty is above the main batch qty; optionally reminds the user. */
+  checkBatchLimit(notify: boolean): boolean {
+    const exceeded = this.isPcsExceeded || this.isKgExceeded;
+    if (!exceeded) {
+      this.batchLimitWarned = false;
+      return true;
+    }
+    if (notify && !this.batchLimitWarned) {
+      this.batchLimitWarned = true;
+      this.toastr.warning(this.batchLimitMessage(), 'Batch Qty Exceeded');
+    }
+    return false;
+  }
+
+  private batchLimitMessage(): string {
+    const parts: string[] = [];
+    if (this.isPcsExceeded) parts.push(`Pcs ${this.totalPreparePcs} > batch ${this.batchQtyPcs}`);
+    if (this.isKgExceeded)  parts.push(`Kg ${this.totalPrepareKg} > batch ${this.batchQtyKg}`);
+    return `Acid Wash batch qty is more than the main batch qty (${parts.join(', ')}).`;
   }
 
   /* ─────────────────────────────────────────────
@@ -521,6 +558,8 @@ export class AcidWashBatchPrepareComponent implements OnInit {
   }
 
   onTotalPcsChange() {
+    this.batchLimitWarned = false;     // total typed by hand -> always remind on leaving the box
+    this.checkBatchLimit(true);
     // if (this.totalPreparePcs > this.maxQty) {
     //   this.totalPreparePcs = this.maxQty;
     //   this.toastr.warning(`Max allowed Pcs: ${this.maxQty}`, 'Limit Exceeded');
@@ -547,6 +586,16 @@ export class AcidWashBatchPrepareComponent implements OnInit {
     }
     if (this.totalPreparePcs <= 0 && this.totalPrepareKg <= 0) {
       this.toastr.warning('Prepare Qty (Pcs or Kg) must be greater than 0');
+      return;
+    }
+    // Acid batch can't be bigger than the main (dyeing / wash) batch
+    if (!this.checkBatchLimit(false)) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Batch Qty Exceeded',
+        text: this.batchLimitMessage(),
+        confirmButtonText: 'OK'
+      });
       return;
     }
 

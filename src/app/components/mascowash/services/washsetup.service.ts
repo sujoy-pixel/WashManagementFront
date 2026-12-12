@@ -653,6 +653,141 @@ export class WashSetupService {
     );
   }
 
+  // ===================== Order & Color Close Entry =====================
+  getOrderCloseBuyers(unitId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetOrderCloseBuyers?unitId=' + unitId,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  getOrderCloseOrderStyles(unitId: number, buyerId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetOrderCloseOrderStyles?unitId=' + unitId + '&buyerId=' + buyerId,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  getOrderCloseColors(unitId: number, buyerId: number, styleId: number, orderId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetOrderCloseColors?unitId=' + unitId + '&buyerId=' + buyerId +
+        '&styleId=' + styleId + '&orderId=' + orderId,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  saveOrderColorClose(payload: any): Observable<any> {
+    return this.http.post<any>(
+      this.baseUrl_ + 'Setup/SaveOrderColorClose',
+      payload,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  // ===================== Wash Bill Setup (rate) =====================
+  getBillRateStyleColors(unitId: number, buyerId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillRateStyleColors?unitId=' + unitId + '&buyerId=' + buyerId,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  getBillRatesGarments(unitId: number, buyerId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillRatesGarments?unitId=' + unitId + '&buyerId=' + buyerId,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  getBillRatesFabric(unitId?: number | null): Observable<any[]> {
+    const q = unitId ? '?unitId=' + unitId : '';
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillRatesFabric' + q,
+      { headers: this.token.headerToken() }
+    );
+  }
+
+  saveBillRatesGarments(payload: any): Observable<any> {
+    return this.http.post<any>(this.baseUrl_ + 'Setup/SaveBillRatesGarments', payload,
+      { headers: this.token.headerToken() });
+  }
+
+  saveBillRateFabric(payload: any): Observable<any> {
+    return this.http.post<any>(this.baseUrl_ + 'Setup/SaveBillRateFabric', payload,
+      { headers: this.token.headerToken() });
+  }
+
+  // ===================== Wash Bill Generation =====================
+  getBillBilledToUnits(unitId: number, billType: string): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillBilledToUnits?unitId=' + unitId + '&billType=' + billType,
+      { headers: this.token.headerToken() });
+  }
+
+  getBillChallans(unitId: number, billType: string, billedToUnitId: number, date: string | null): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillChallans?unitId=' + unitId + '&billType=' + billType +
+        '&billedToUnitId=' + billedToUnitId + (date ? '&date=' + date : ''),
+      { headers: this.token.headerToken() });
+  }
+
+  getBillPreview(unitId: number, billType: string, challanId: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillPreview?unitId=' + unitId + '&billType=' + billType + '&challanId=' + challanId,
+      { headers: this.token.headerToken() });
+  }
+
+  // ===================== Order Close Dashboard =====================
+  getOrderCloseDashFilters(unitId: number, viewType: number): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetOrderCloseDashFilters?unitId=' + unitId + '&viewType=' + viewType,
+      { headers: this.token.headerToken() });
+  }
+
+  getOrderCloseDashboard(payload: any): Observable<any[]> {
+    return this.http.post<any[]>(this.baseUrl_ + 'Setup/GetOrderCloseDashboard', payload,
+      { headers: this.token.headerToken() });
+  }
+
+  // ===================== Wash Bill Dashboard =====================
+  getBillBilledUnits(unitId: number, billType: string): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillBilledUnits?unitId=' + unitId + '&billType=' + billType,
+      { headers: this.token.headerToken() });
+  }
+
+  getBillNos(unitId: number, billType: string, fromDate: string, toDate: string, billedToUnitId?: number | null): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillNos?unitId=' + unitId + '&billType=' + billType +
+        '&fromDate=' + fromDate + '&toDate=' + toDate + (billedToUnitId ? '&billedToUnitId=' + billedToUnitId : ''),
+      { headers: this.token.headerToken() });
+  }
+
+  getBillDashboard(unitId: number, billType: string, fromDate: string, toDate: string,
+                   billId?: number | null, billedToUnitId?: number | null): Observable<any[]> {
+    return this.http.get<any[]>(
+      this.baseUrl_ + 'Setup/GetBillDashboard?unitId=' + unitId + '&billType=' + billType +
+        '&fromDate=' + fromDate + '&toDate=' + toDate +
+        (billId ? '&billId=' + billId : '') + (billedToUnitId ? '&billedToUnitId=' + billedToUnitId : ''),
+      { headers: this.token.headerToken() });
+  }
+
+  /** RDLC report -> { url } of the rendered PDF */
+  showReport(payload: { ReportName: string; Type: string; GenerateNumber: string }): Observable<any> {
+    return this.http.post<any>(this.baseUrl_ + 'Report/ShowReport', payload,
+      { headers: this.token.headerToken() });
+  }
+
+  generateBill(payload: any): Observable<any> {
+    return this.http.post<any>(this.baseUrl_ + 'Setup/GenerateBill', payload,
+      { headers: this.token.headerToken() });
+  }
+
+  deleteBillRateFabric(id: number): Observable<any> {
+    return this.http.post<any>(this.baseUrl_ + 'Setup/DeleteBillRateFabric', { id },
+      { headers: this.token.headerToken() });
+  }
+
   saveBatchWiseShadeStatus(data: any) {
     return this.http.post(
       this.baseUrl_ + 'Setup/SaveBatchWiseShadeStatus', // ✅ your API endpoint

@@ -1,0 +1,329 @@
+<!-- ================= HEADER ================= -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="card custom-card">
+      <div class="card-header border-bottom d-flex justify-content-between align-items-center bs-header">
+        <div class="card-title mb-0">Wash Bill Setup</div>
+
+        <div class="bs-toggle">
+          <button type="button" [class.active]="mode === 'G'" (click)="setMode('G')">
+            Garments
+          </button>
+          <button type="button" [class.active]="mode === 'F'" (click)="setMode('F')">
+            Fabric
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================================== -->
+<!-- ============================ GARMENTS ============================== -->
+<!-- =================================================================== -->
+<ng-container *ngIf="mode === 'G'">
+
+  <div class="card custom-card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label text-dark">Unit <span class="text-danger">*</span></label>
+          <div class="form-control common-border">
+            <ng-select [items]="unitList" bindLabel="label" bindValue="value" [(ngModel)]="g.unitId"
+              (change)="onGUnitChange()" placeholder="Select Unit" [clearable]="false">
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label text-dark">Buyer <span class="text-danger">*</span></label>
+          <div class="form-control common-border">
+            <ng-select [items]="buyerList" bindLabel="label" bindValue="value" [(ngModel)]="g.buyerId"
+              (change)="onGBuyerChange()" [disabled]="!g.unitId" placeholder="Select Buyer">
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="col-md-6 text-end">
+          <button type="button" class="btn bs-btn bs-btn-search" (click)="onGSearch()"
+            [disabled]="isLoading || !g.unitId || !g.buyerId">
+            <i class="fa" [class.fa-search]="!isLoading" [class.fa-spinner]="isLoading" [class.fa-spin]="isLoading"></i>
+            Search
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card custom-card mb-3">
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <div class="bs-search">
+            <i class="fa fa-search"></i>
+            <input type="text" class="form-control" placeholder="Global Search" [(ngModel)]="gSearch"
+              [disabled]="!gLoaded">
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive bs-scroll">
+        <table class="table table-bordered table-hover align-middle bs-table mb-0">
+          <colgroup>
+            <col style="width: 55px">
+            <col style="width: 170px">
+            <col style="width: 150px">
+            <col style="width: 170px">
+            <col style="width: 170px">
+            <col style="width: 240px">
+            <col style="width: 100px">
+            <col style="width: 140px">
+            <col style="width: 120px">
+            <col style="width: 115px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Unit</th>
+              <th>Buyer</th>
+              <th>Style</th>
+              <th>Color</th>
+              <th>Process</th>
+              <th>Currency</th>
+              <th>Effective Date</th>
+              <th>Rate per Dzn</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isLoading">
+              <td colspan="10" class="text-muted py-4"><i class="fa fa-spinner fa-spin me-2"></i>Loading...</td>
+            </tr>
+
+            <ng-container *ngIf="!isLoading">
+              <tr *ngFor="let item of gFiltered; let i = index; trackBy: trackByIndex">
+                <td>{{ i + 1 }}</td>
+                <td class="bs-ellipsis" [title]="unitName(g.unitId)">{{ unitName(g.unitId) }}</td>
+                <td class="bs-ellipsis" [title]="buyerName(g.buyerId)">{{ buyerName(g.buyerId) }}</td>
+                <td>
+                  <ng-select [items]="styleList" bindLabel="label" bindValue="value" [(ngModel)]="item.row.styleId"
+                    (change)="onRowStyleChange(item.row)" placeholder="Style" appendTo="body" class="bs-cell-select">
+                  </ng-select>
+                </td>
+                <td>
+                  <ng-select [items]="colorsFor(item.row)" bindLabel="label" bindValue="value"
+                    [(ngModel)]="item.row.colorId" [disabled]="!item.row.styleId" placeholder="Color"
+                    appendTo="body" class="bs-cell-select">
+                  </ng-select>
+                </td>
+                <td>
+                  <ng-select [items]="processList" bindLabel="label" bindValue="value" [multiple]="true"
+                    [closeOnSelect]="false" [(ngModel)]="item.row.processIds" placeholder="Process"
+                    appendTo="body" class="bs-cell-select" [title]="processText(item.row.processIds)">
+                  </ng-select>
+                </td>
+                <td>
+                  <ng-select [items]="currencyList" bindLabel="label" bindValue="value"
+                    [(ngModel)]="item.row.currencyCode" [clearable]="false" appendTo="body" class="bs-cell-select">
+                  </ng-select>
+                </td>
+                <td>
+                  <input type="text" class="form-control form-control-sm text-center" bsDatepicker
+                    [bsConfig]="bsConfig" [(ngModel)]="item.row.effectiveDate" readonly>
+                </td>
+                <td>
+                  <input type="number" min="0" step="0.01" class="form-control form-control-sm text-end"
+                    [(ngModel)]="item.row.ratePerDzn" placeholder="0.00">
+                </td>
+                <td>
+                  <div class="bs-actions">
+                    <button type="button" class="bs-icon bs-icon-dup" title="Duplicate row" (click)="duplicateRow(item.index)">
+                      <i class="fa fa-clone"></i>
+                    </button>
+                    <button type="button" class="bs-icon bs-icon-add" title="Add row" (click)="addRow(item.index)">
+                      <i class="fa fa-plus"></i>
+                    </button>
+                    <button type="button" class="bs-icon bs-icon-del" title="Delete row" (click)="deleteRow(item.index)">
+                      <i class="fa fa-minus"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr *ngIf="!gLoaded">
+                <td colspan="10" class="text-muted py-4">Select Unit and Buyer, then click Search.</td>
+              </tr>
+              <tr *ngIf="gLoaded && !gFiltered.length">
+                <td colspan="10" class="text-muted py-4">No rows match the search.</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <span class="bs-note">Currency defaults to BDT &middot; Effective Date defaults to today</span>
+        <div class="d-flex gap-2 ms-auto">
+          <button type="button" class="btn bs-btn bs-btn-save" (click)="onGSave()"
+            [disabled]="isSaving || !gLoaded || !gHasChanges">
+            <i class="fa" [class.fa-save]="!isSaving" [class.fa-spinner]="isSaving" [class.fa-spin]="isSaving"></i>
+            {{ isSaving ? 'Saving...' : 'Save' }}
+          </button>
+          <button type="button" class="btn bs-btn bs-btn-refresh" (click)="onGRefresh()"
+            [disabled]="isLoading || !g.buyerId">
+            <i class="fa fa-refresh"></i> Refresh
+          </button>
+          <button type="button" class="btn bs-btn bs-btn-cancel" (click)="onGCancel()">
+            <i class="fa fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- =================================================================== -->
+<!-- ============================= FABRIC =============================== -->
+<!-- =================================================================== -->
+<ng-container *ngIf="mode === 'F'">
+
+  <div class="card custom-card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label text-dark">Unit <span class="text-danger">*</span></label>
+          <div class="form-control common-border">
+            <ng-select [items]="unitList" bindLabel="label" bindValue="value" [(ngModel)]="f.unitId"
+              placeholder="Select Unit" [clearable]="false">
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label text-dark">Process Name <span class="text-danger">*</span></label>
+          <div class="form-control common-border">
+            <ng-select [items]="processList" bindLabel="label" bindValue="value" [(ngModel)]="f.processId"
+              placeholder="Select Process">
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label text-dark">Effective Date <span class="text-danger">*</span></label>
+          <div class="form-control common-border-input">
+            <input type="text" bsDatepicker [bsConfig]="bsConfig" [(ngModel)]="f.effectiveDate" readonly>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label text-dark">Currency <span class="text-danger">*</span></label>
+          <div class="form-control common-border">
+            <ng-select [items]="currencyList" bindLabel="label" bindValue="value" [(ngModel)]="f.currencyCode"
+              [clearable]="false">
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label text-dark">Rate per Kg <span class="text-danger">*</span></label>
+          <div class="form-control common-border-input">
+            <input type="number" min="0" step="0.01" [(ngModel)]="f.ratePerKg" placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <label class="bs-active">
+            <input type="checkbox" class="bs-check" [(ngModel)]="f.isActive">
+            <span>Is Active</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn bs-btn bs-btn-save" (click)="onFSave()" [disabled]="isSaving">
+          <i class="fa" [class.fa-save]="!isSaving" [class.fa-spinner]="isSaving" [class.fa-spin]="isSaving"></i>
+          {{ isSaving ? 'Saving...' : (f.id ? 'Update' : 'Save') }}
+        </button>
+        <button type="button" class="btn bs-btn bs-btn-refresh" (click)="onFRefresh()" [disabled]="isLoading">
+          <i class="fa fa-refresh"></i> Refresh
+        </button>
+        <button type="button" class="btn bs-btn bs-btn-cancel" (click)="onFCancel()">
+          <i class="fa fa-times"></i> Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card custom-card mb-3">
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <div class="bs-search">
+            <i class="fa fa-search"></i>
+            <input type="text" class="form-control" placeholder="Global Search" [(ngModel)]="fSearch">
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive bs-scroll">
+        <table class="table table-bordered table-hover align-middle bs-table mb-0">
+          <colgroup>
+            <col style="width: 60px">
+            <col style="width: 220px">
+            <col>
+            <col style="width: 100px">
+            <col style="width: 130px">
+            <col style="width: 130px">
+            <col style="width: 100px">
+            <col style="width: 110px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Unit</th>
+              <th>Process</th>
+              <th>Currency</th>
+              <th>Effective Date</th>
+              <th>Rate per Kg</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="isLoading">
+              <td colspan="8" class="text-muted py-4"><i class="fa fa-spinner fa-spin me-2"></i>Loading...</td>
+            </tr>
+            <ng-container *ngIf="!isLoading">
+              <tr *ngFor="let r of fFiltered; let i = index" [class.bs-editing]="f.id === r.id">
+                <td>{{ i + 1 }}</td>
+                <td class="bs-ellipsis" [title]="r.unitName">{{ r.unitName }}</td>
+                <td class="bs-ellipsis" [title]="r.processName">{{ r.processName }}</td>
+                <td>{{ r.currencyCode }}</td>
+                <td>{{ r.effectiveDate | date: 'd-MMM-yy' }}</td>
+                <td>{{ r.ratePerKg | number: '1.2-2' }}</td>
+                <td>
+                  <span class="bs-pill" [class.bs-on]="r.isActive" [class.bs-off]="!r.isActive">
+                    {{ r.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="bs-actions">
+                    <button type="button" class="bs-icon bs-icon-dup" title="Edit" (click)="editFabric(r)">
+                      <i class="fa fa-pencil"></i>
+                    </button>
+                    <button type="button" class="bs-icon bs-icon-del" title="Delete" (click)="deleteFabric(r)">
+                      <i class="fa fa-minus"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="!fFiltered.length">
+                <td colspan="8" class="text-muted py-4">No fabric rates found.</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ng-container>

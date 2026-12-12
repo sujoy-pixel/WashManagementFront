@@ -1,0 +1,222 @@
+.header-action-buttons .btn {
+  border-radius: 25px;
+  padding: 6px 16px;
+  font-weight: 600;
+}
+
+.header-action-buttons .btn i {
+  margin-right: 6px;
+}
+
+.occ-scroll {
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.occ-table {
+  width: 100%;
+  table-layout: fixed;
+
+  th,
+  td {
+    vertical-align: middle;
+    text-align: center;
+    padding: 8px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(90deg, #415263, #4facfe);
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 13px;
+    border-color: #5c6f82;
+  }
+
+  tbody tr.occ-closed td {
+    background: #f1f8f3;
+  }
+}
+
+.occ-check {
+  width: 1.15rem;
+  height: 1.15rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+thead .occ-check {
+  border-color: #fff;
+}
+
+.occ-status {
+  min-width: 56px;
+}
+
+.occ-date {
+  max-width: 170px;
+  margin: 0 auto;
+  background: #fff;
+
+  &:disabled {
+    background: #eef0f3;
+  }
+}
+
+/* explicit styles – theme hides .form-check-input / .badge colours */
+input.occ-check {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  opacity: 1 !important;
+  position: static !important;
+  visibility: visible !important;
+  display: inline-block !important;
+  margin: 0 !important;
+  accent-color: #198754;
+}
+
+.occ-pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff !important;
+}
+
+.occ-on  { background: #198754 !important; }
+.occ-off { background: #f0ad4e !important; color: #212529 !important; }
+
+.occ-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #415263 !important;
+}
+
+/* ===== Action buttons (below grid) ===== */
+.occ-btn {
+  min-width: 110px;
+  padding: 7px 20px;
+  border: none;
+  border-radius: 25px;
+  font-weight: 600;
+  color: #fff !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+
+  i { margin-right: 6px; }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    filter: brightness(1.05);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+.occ-btn-save    { background: linear-gradient(135deg, #f7971e, #ed5f1c) !important; }
+.occ-btn-refresh { background: linear-gradient(135deg, #11998e, #38ef7d) !important; }
+.occ-btn-clear   { background: linear-gradient(135deg, #e53935, #c2185b) !important; }
+
+/* same height as Receive Operation header (which holds 38px buttons) */
+.occ-header {
+  min-height: 63px;
+}
+
+/* ===== Button animations ===== */
+.occ-btn {
+  position: relative;
+  overflow: hidden;
+  background-size: 200% 200% !important;
+  animation: occ-gradient 4s ease infinite;
+
+  /* shine sweep on hover */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+  }
+
+  &:hover:not(:disabled)::after {
+    animation: occ-shine 0.75s ease;
+  }
+
+  /* press effect */
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* icon motions */
+.occ-btn-save:hover:not(:disabled) i.fa-save { animation: occ-bounce 0.6s ease; }
+.occ-btn-refresh:hover:not(:disabled) i      { animation: occ-spin 0.7s linear; }
+.occ-btn-clear:hover:not(:disabled) i        { animation: occ-wiggle 0.5s ease; }
+
+/* Save pulses when there are unsaved changes */
+.occ-btn-save:not(:disabled) {
+  animation: occ-gradient 4s ease infinite, occ-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes occ-gradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes occ-shine {
+  from { left: -75%; }
+  to   { left: 125%; }
+}
+
+@keyframes occ-pulse {
+  0%, 100% { box-shadow: 0 3px 8px rgba(237, 95, 28, 0.25), 0 0 0 0 rgba(237, 95, 28, 0.45); }
+  50%      { box-shadow: 0 3px 8px rgba(237, 95, 28, 0.25), 0 0 0 8px rgba(237, 95, 28, 0); }
+}
+
+@keyframes occ-bounce {
+  0%, 100% { transform: translateY(0); }
+  40%      { transform: translateY(-4px); }
+  70%      { transform: translateY(1px); }
+}
+
+@keyframes occ-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes occ-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25%      { transform: rotate(-15deg); }
+  75%      { transform: rotate(15deg); }
+}
+
+/* Save: keep the moving gradient even while disabled; brighter when it can be saved */
+.occ-btn-save:disabled {
+  opacity: 0.7;
+  animation: occ-gradient 4s ease infinite;
+}
+
+.occ-btn-save:not(:disabled) {
+  animation: occ-gradient 3s ease infinite, occ-pulse 1.6s ease-in-out infinite !important;
+}
+
+.occ-btn-save i {
+  display: inline-block;
+}

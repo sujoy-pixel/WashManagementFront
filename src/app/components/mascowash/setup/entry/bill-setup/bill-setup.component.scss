@@ -1,0 +1,225 @@
+.bs-header {
+  min-height: 63px;
+}
+
+/* ===== Garments | Fabric toggle ===== */
+.bs-toggle {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 25px;
+  background: #eef1f5;
+
+  button {
+    border: none;
+    background: transparent;
+    color: #415263;
+    font-weight: 600;
+    padding: 6px 20px;
+    border-radius: 20px;
+    transition: all 0.2s ease;
+
+    i { margin-right: 6px; }
+
+    &.active {
+      background: linear-gradient(135deg, #0f2a44, #2b5876);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(15, 42, 68, 0.3);
+    }
+
+    &:hover:not(.active) { background: #dde3ea; }
+  }
+}
+
+/* ===== Global search ===== */
+.bs-search {
+  position: relative;
+
+  i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8a97a6;
+  }
+
+  input {
+    padding-left: 34px;
+    border-radius: 20px;
+  }
+}
+
+/* ===== Grid ===== */
+.bs-scroll {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.bs-table {
+  width: 100%;
+  table-layout: fixed;
+
+  th,
+  td {
+    vertical-align: middle;
+    text-align: center;
+    padding: 6px 8px;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(90deg, #415263, #4facfe);
+    color: #fff !important;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    border-color: #5c6f82;
+  }
+
+  tbody tr.bs-editing td {
+    background: #fff7e6;
+  }
+}
+
+.bs-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-cell-select {
+  text-align: left;
+  font-size: 13px;
+}
+
+.bs-note {
+  font-size: 12px;
+  color: #6c7a89;
+}
+
+/* ===== Row action icons ===== */
+.bs-actions {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bs-icon {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: scale(1.15);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.bs-icon-dup { background: #3d8bfd; }
+.bs-icon-add { background: #20a35a; }
+.bs-icon-del { background: #e53935; }
+
+/* ===== Status pill / active checkbox ===== */
+.bs-pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff !important;
+}
+
+.bs-on  { background: #198754 !important; }
+.bs-off { background: #9aa5b1 !important; }
+
+.bs-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+input.bs-check {
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  opacity: 1 !important;
+  position: static !important;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #198754;
+  cursor: pointer;
+}
+
+/* ===== Buttons (same family as Order Close) ===== */
+.bs-btn {
+  position: relative;
+  overflow: hidden;
+  min-width: 110px;
+  padding: 7px 20px;
+  border: none;
+  border-radius: 25px;
+  font-weight: 600;
+  color: #fff !important;
+  background-size: 200% 200% !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  animation: bs-gradient 4s ease infinite;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  i { margin-right: 6px; display: inline-block; }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+
+    &::after { animation: bs-shine 0.75s ease; }
+  }
+
+  &:active:not(:disabled) { transform: scale(0.95); }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.bs-btn-save    { background: linear-gradient(135deg, #f7971e, #ed5f1c) !important; }
+.bs-btn-refresh { background: linear-gradient(135deg, #11998e, #38ef7d) !important; }
+.bs-btn-cancel  { background: linear-gradient(135deg, #e53935, #c2185b) !important; }
+.bs-btn-search  { background: linear-gradient(135deg, #1565c0, #4facfe) !important; }
+
+.bs-btn-refresh:hover:not(:disabled) i { animation: bs-spin 0.7s linear; }
+
+@keyframes bs-gradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes bs-shine {
+  from { left: -75%; }
+  to   { left: 125%; }
+}
+
+@keyframes bs-spin {
+  to { transform: rotate(360deg); }
+}

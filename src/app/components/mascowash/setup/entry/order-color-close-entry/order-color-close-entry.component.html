@@ -1,0 +1,142 @@
+<!-- ================= HEADER (same as Receive Operation) ================= -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="card custom-card">
+      <div class="card-header border-bottom d-flex justify-content-between align-items-center occ-header">
+        <div class="card-title mb-0">Order &amp; Color Close Entry</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FILTER ================= -->
+<div class="card custom-card mb-3">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label text-dark">Unit <span class="text-danger">*</span></label>
+        <div class="form-control common-border">
+          <ng-select [items]="unitList" bindLabel="label" bindValue="value" [(ngModel)]="filter.unitId"
+            (change)="onUnitChange()" placeholder="Select Unit" [clearable]="false">
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label text-dark">Buyer <span class="text-danger">*</span></label>
+        <div class="form-control common-border">
+          <ng-select [items]="buyerList" bindLabel="label" bindValue="value" [(ngModel)]="filter.buyerId"
+            (change)="onBuyerChange()" [disabled]="!filter.unitId" placeholder="Select Buyer">
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label text-dark">Style <span class="text-danger">*</span></label>
+        <div class="form-control common-border">
+          <ng-select [items]="styleList" bindLabel="label" bindValue="value" [(ngModel)]="filter.styleId"
+            (change)="onStyleChange()" [disabled]="!filter.buyerId" placeholder="Select Style">
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label text-dark">Order <span class="text-danger">*</span></label>
+        <div class="form-control common-border">
+          <ng-select [items]="orderList" bindLabel="label" bindValue="value" [(ngModel)]="filter.orderId"
+            (change)="onOrderChange()" [disabled]="!filter.buyerId" placeholder="Select Order">
+          </ng-select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GRID ================= -->
+<div class="card custom-card mb-3">
+  <div class="card-body">
+    <div class="table-responsive occ-scroll">
+      <table class="table table-bordered table-hover align-middle occ-table mb-0">
+        <colgroup>
+          <col style="width: 70px">
+          <col>
+          <col style="width: 220px">
+          <col style="width: 170px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="text-center">SL</th>
+            <th class="text-center">Color</th>
+            <th class="text-center">Close Date</th>
+            <th class="text-center">
+              <div class="d-flex align-items-center justify-content-center gap-2">
+                <input type="checkbox" class="occ-check" [checked]="allClosed"
+                  [indeterminate]="someClosed" [disabled]="!rows.length"
+                  (change)="toggleAll($any($event.target).checked)" title="Close / reopen all colors">
+                <span>Close Status</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isLoading">
+            <td colspan="4" class="text-center text-muted py-4">
+              <i class="fa fa-spinner fa-spin me-2"></i>Loading colors...
+            </td>
+          </tr>
+
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let row of rows; let i = index; trackBy: trackByColor" [class.occ-closed]="row.isClosed">
+              <td class="text-center">{{ i + 1 }}</td>
+              <td class="text-center" [title]="row.colorName">{{ row.colorName }}</td>
+              <td class="text-center">
+                <input type="text" class="form-control form-control-sm text-center occ-date" bsDatepicker
+                  [bsConfig]="bsConfig" [maxDate]="today" [(ngModel)]="row.closeDate"
+                  [disabled]="!row.isClosed" placeholder="—" readonly>
+              </td>
+              <td class="text-center">
+                <div class="d-flex align-items-center justify-content-center gap-2">
+                  <input type="checkbox" class="occ-check" [(ngModel)]="row.isClosed"
+                    (ngModelChange)="onCloseToggle(row)">
+                  <span class="occ-pill occ-status" [class.occ-on]="row.isClosed" [class.occ-off]="!row.isClosed">
+                    {{ row.isClosed ? 'Closed' : 'Open' }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="!rows.length">
+              <td colspan="4" class="text-center text-muted py-4">
+                Select Unit, Buyer, Style and Order to load the colors.
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-3" *ngIf="rows.length">
+        <span class="occ-count">{{ closedCount }} of {{ rows.length }} color(s) closed</span>
+        <span class="occ-pill" [class.occ-on]="allClosed" [class.occ-off]="!allClosed">
+          {{ allClosed ? 'Order Closed' : 'Order Running' }}
+        </span>
+      </div>
+
+      <div class="d-flex gap-2 ms-auto">
+        <button type="button" class="btn occ-btn occ-btn-save" (click)="onSave()"
+          [disabled]="isSaving || !rows.length || !hasChanges">
+          <i class="fa" [class.fa-save]="!isSaving" [class.fa-spinner]="isSaving" [class.fa-spin]="isSaving"></i>
+          {{ isSaving ? 'Saving...' : 'Save' }}
+        </button>
+        <button type="button" class="btn occ-btn occ-btn-refresh" (click)="onRefresh()"
+          [disabled]="isLoading || !filter.orderId">
+          <i class="fa fa-refresh"></i> Refresh
+        </button>
+        <button type="button" class="btn occ-btn occ-btn-clear" (click)="onClear()">
+          <i class="fa fa-eraser"></i> Clear
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

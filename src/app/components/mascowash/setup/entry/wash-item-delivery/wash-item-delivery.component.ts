@@ -75,3 +75,4 @@ export class WashItemDeliveryComponent implements OnInit {
     }
   }
 }
+

@@ -1,0 +1,191 @@
+<!-- ================= HEADER ================= -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="card custom-card">
+      <div class="card-header border-bottom d-flex justify-content-between align-items-center bg-header">
+        <div class="card-title mb-0">Wash Bill Generation</div>
+
+        <div class="bg-toggle">
+          <button type="button" [class.active]="mode === 'G'" (click)="setMode('G')">Garments</button>
+          <button type="button" [class.active]="mode === 'F'" (click)="setMode('F')">Fabric</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FILTER ================= -->
+<div class="card custom-card mb-3">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label text-dark">Billed To Unit <span class="text-danger">*</span></label>
+        <div class="form-control common-border">
+          <ng-select [items]="billedToList" bindLabel="label" bindValue="value"
+            [(ngModel)]="filter.billedToUnitId" (change)="onFilterChange()" placeholder="Select Unit">
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label text-dark">Date <span class="text-danger">*</span></label>
+        <div class="form-control common-border-input">
+          <input type="text" bsDatepicker [bsConfig]="bsConfig" [(ngModel)]="filter.date"
+            (ngModelChange)="onFilterChange()" readonly>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label text-dark">Challan No</label>
+        <div class="form-control common-border">
+          <ng-select [items]="challanOptions" bindLabel="label" bindValue="value" [(ngModel)]="filter.challanId"
+            (change)="onChallanDropdownChange()" [disabled]="!challans.length"
+            [placeholder]="challans.length ? 'Select Challan' : 'Search first'">
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="col-md-3 text-end">
+        <button type="button" class="btn bg-btn bg-btn-search me-2" (click)="onSearch()"
+          [disabled]="isLoading || !filter.billedToUnitId || !filter.date">
+          <i class="fa" [class.fa-search]="!isLoading" [class.fa-spinner]="isLoading" [class.fa-spin]="isLoading"></i>
+          Search
+        </button>
+        <button type="button" class="btn bg-btn bg-btn-clear" (click)="onClear()">
+          <i class="fa fa-eraser"></i> Clear
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHALLANS + PREVIEW ================= -->
+<div class="row g-3 mb-3">
+
+  <!-- ---------- left: challan tiles ---------- -->
+  <div class="col-lg-3">
+    <div class="card custom-card h-100 mb-0">
+      <div class="card-body">
+        <div class="bg-search mb-3">
+          <i class="fa fa-search"></i>
+          <input type="text" class="form-control" placeholder="Search challan" [(ngModel)]="challanSearch"
+            [disabled]="!challans.length">
+        </div>
+
+        <div class="bg-tiles">
+          <div *ngIf="isLoading" class="bg-empty"><i class="fa fa-spinner fa-spin me-2"></i>Loading...</div>
+
+          <ng-container *ngIf="!isLoading">
+            <button type="button" *ngFor="let c of filteredChallans; trackBy: trackByChallan" class="bg-tile"
+              [class.active]="selected?.challanId === c.challanId" [class.warn]="c.missingRateLines > 0"
+              (click)="selectChallan(c)" [title]="c.missingRateLines ? c.missingRateLines + ' line(s) without rate' : ''">
+              <span class="bg-tile-no">{{ c.challanNo }}</span>
+              <span class="bg-tile-sub">{{ c.lineCount }} line(s) &middot; {{ c.totalQty | number: '1.2-2' }} {{ qtyLabel }}</span>
+              <i *ngIf="c.missingRateLines" class="fa fa-exclamation-triangle bg-tile-flag"></i>
+            </button>
+
+            <div *ngIf="searched && !filteredChallans.length" class="bg-empty">No unbilled challans.</div>
+            <div *ngIf="!searched" class="bg-empty">Select Billed To Unit and Date, then Search.</div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- right: preview ---------- -->
+  <div class="col-lg-9">
+    <div class="card custom-card h-100 mb-0">
+      <div class="card-body">
+        <div class="d-flex justify-content-center mb-3">
+          <span class="bg-preview-title">
+            Preview <ng-container *ngIf="selected">&middot; {{ selected.challanNo }}</ng-container>
+          </span>
+        </div>
+
+        <div *ngIf="missingRateCount" class="bg-alert mb-2">
+          <i class="fa fa-exclamation-triangle me-2"></i>
+          Rate missing for {{ missingRateCount }} line(s) (red). Set it in <b>Wash Bill Setup</b>, then click the challan again.
+        </div>
+
+        <div class="table-responsive bg-scroll">
+          <table class="table table-bordered table-hover align-middle bg-table mb-0">
+            <thead>
+              <tr>
+                <th style="width: 45px">SL</th>
+                <th>Buyer</th>
+                <th>Job</th>
+                <th>Order</th>
+                <th>Style</th>
+                <th>Item Name</th>
+                <th>Color</th>
+                <ng-container *ngIf="isFabric">
+                  <th>Dia</th>
+                  <th>GSM</th>
+                  <th>Batch / Lot</th>
+                </ng-container>
+                <th>Process</th>
+                <th>Qty in {{ qtyLabel }}</th>
+                <th>Rate per {{ qtyLabel }} in Tk</th>
+                <th>Amount (Tk)</th>
+                <th style="min-width: 160px">Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isPreviewLoading">
+                <td [attr.colspan]="colCount" class="text-muted py-4"><i class="fa fa-spinner fa-spin me-2"></i>Loading...</td>
+              </tr>
+
+              <ng-container *ngIf="!isPreviewLoading">
+                <tr *ngFor="let l of lines; let i = index; trackBy: trackByLine" [class.bg-missing]="l.isRateMissing">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ l.buyerName }}</td>
+                  <td>{{ l.jobName }}</td>
+                  <td>{{ l.orderName }}</td>
+                  <td>{{ l.styleName }}</td>
+                  <td>{{ l.itemName }}</td>
+                  <td>{{ l.colorName }}</td>
+                  <ng-container *ngIf="isFabric">
+                    <td>{{ l.dia }}</td>
+                    <td>{{ l.gsm }}</td>
+                    <td>{{ l.batchLot }}</td>
+                  </ng-container>
+                  <td>{{ l.processName }}</td>
+                  <td>{{ l.qty | number: '1.2-2' }}</td>
+                  <td>{{ l.rate == null ? 'No rate' : (l.rate | number: '1.2-2') }}</td>
+                  <td>{{ l.amount | number: '1.2-2' }}</td>
+                  <td>
+                    <input type="text" class="form-control form-control-sm" maxlength="500"
+                      [(ngModel)]="l.remarks" placeholder="Remarks">
+                  </td>
+                </tr>
+
+                <tr *ngIf="!lines.length">
+                  <td [attr.colspan]="colCount" class="text-muted py-4">
+                    {{ selected ? 'No unbilled lines in this challan.' : 'Click a challan to preview the bill.' }}
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+            <tfoot *ngIf="lines.length && !isPreviewLoading">
+              <tr class="bg-total">
+                <td [attr.colspan]="isFabric ? 11 : 8">Grand Total:</td>
+                <td>{{ totalQty | number: '1.2-2' }}</td>
+                <td></td>
+                <td>{{ totalAmount | number: '1.2-2' }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="d-flex justify-content-end mt-3">
+          <button type="button" class="btn bg-btn bg-btn-generate" (click)="onGenerate()"
+            [disabled]="isGenerating || !lines.length || missingRateCount > 0">
+            <i class="fa" [class.fa-file-text-o]="!isGenerating" [class.fa-spinner]="isGenerating" [class.fa-spin]="isGenerating"></i>
+            {{ isGenerating ? 'Generating...' : 'Generate Bill' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
